@@ -842,12 +842,18 @@ class SetupWizard:
                 check=True,
                 capture_output=True,
                 text=True,
+                encoding="utf-8",
+                errors="replace",
                 shell=IS_WINDOWS,
             )
             
             # Extract keys from the status output
-            output = status_result.stdout
+            output = status_result.stdout or ""
             print_info(f"Parsing Supabase status output...")
+            
+            if not output:
+                print_error("Failed to retrieve Supabase status output. Please check manually with 'npx supabase status'")
+                return
             
             for line in output.split('\n'):
                 line = line.strip()
@@ -893,7 +899,7 @@ class SetupWizard:
             return
         
         try:
-            with open(config_path, "r") as f:
+            with open(config_path, "r", encoding="utf-8") as f:
                 config_content = f.read()
             
             # Replace enable_confirmations = true with enable_confirmations = false
@@ -903,7 +909,7 @@ class SetupWizard:
                     "enable_confirmations = false"
                 )
                 
-                with open(config_path, "w") as f:
+                with open(config_path, "w", encoding="utf-8") as f:
                     f.write(config_content)
                 
                 print_success("Configured local Supabase to disable email confirmations for development.")
